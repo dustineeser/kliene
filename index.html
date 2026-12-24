@@ -211,6 +211,15 @@
   }
 
   @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; } }
+
+  .bouquet { width:min(100%,360px); display:block; margin:auto; }
+  .envelope { cursor:pointer; transition:transform .25s; transform-origin:center; transform-box:fill-box; }
+  .envelope:hover,.envelope:focus { transform:translateY(-8px) scale(1.08); outline:none; }
+  .bouquet-note { display:none; position:absolute; inset:0; z-index:5; background:rgba(41,75,55,.35); backdrop-filter:blur(5px); align-items:center; justify-content:center; padding:20px; border-radius:28px; }
+  .bouquet-note.open { display:flex; }
+  .bouquet-paper { background:#fffaf3; padding:28px; border-radius:12px; box-shadow:0 12px 35px #294b3744; animation:appear .4s ease; max-width:400px; }
+  .bouquet-paper h3 { font:1.6rem Georgia,serif; color:#287346; }
+  .bouquet-paper p { font:1rem/1.7 Georgia,serif; }
 </style>
 </head>
 <body>
@@ -218,7 +227,11 @@
 <!-- Background Audio Player linked to your Google Drive file -->
 <audio id="bgAudio" loop preload="auto">
   <source src="./music/its_you.mp3" type="audio/mpeg">
-  <!-- Fallback track just in case -->
+</audio>
+
+<!-- Special music that plays when the envelope is opened -->
+<audio id="letterAudio" loop preload="auto">
+  <source src="./music/love_letter.mp3" type="audio/mpeg">
 </audio>
 
 <!-- Audio Widget -->
@@ -286,6 +299,59 @@
       </div>
     </div>
 
+
+    <!-- BOUQUET SECTION -->
+    <div class="view-section" id="bouquet">
+      <h2>A bouquet for you 🌷</h2>
+      <p class="lead">These flowers will never wilt, just like my love for you.</p>
+      <svg class="bouquet" viewBox="0 0 360 340" aria-label="Flower bouquet with a clickable envelope">
+        <defs>
+          <radialGradient id="flowerPink"><stop stop-color="#fff0f4"/><stop offset="1" stop-color="#e68ca8"/></radialGradient>
+          <linearGradient id="flowerWrap"><stop stop-color="#f8e4e9"/><stop offset="1" stop-color="#dba3b4"/></linearGradient>
+          <g id="bloom">
+            <ellipse cy="-19" rx="13" ry="21" fill="url(#flowerPink)"/>
+            <ellipse cy="19" rx="13" ry="21" fill="url(#flowerPink)"/>
+            <ellipse cx="-19" rx="21" ry="13" fill="url(#flowerPink)"/>
+            <ellipse cx="19" rx="21" ry="13" fill="url(#flowerPink)"/>
+            <circle r="10" fill="#e8b95f"/>
+          </g>
+        </defs>
+        <g stroke="#6b9c75" stroke-width="3" fill="none">
+          <path d="M180 310 L70 130 M180 310 L120 85 M180 310 L180 55 M180 310 L240 85 M180 310 L290 130 M180 310 L120 155 M180 310 L240 155"/>
+        </g>
+        <g fill="#79ad82">
+          <ellipse cx="104" cy="190" rx="12" ry="28" transform="rotate(-45 104 190)"/>
+          <ellipse cx="256" cy="190" rx="12" ry="28" transform="rotate(45 256 190)"/>
+          <ellipse cx="160" cy="205" rx="12" ry="25" transform="rotate(-30 160 205)"/>
+          <ellipse cx="200" cy="205" rx="12" ry="25" transform="rotate(30 200 205)"/>
+        </g>
+        <use href="#bloom" x="70" y="130"/><use href="#bloom" x="120" y="85"/>
+        <use href="#bloom" x="180" y="55"/><use href="#bloom" x="240" y="85"/>
+        <use href="#bloom" x="290" y="130"/><use href="#bloom" x="120" y="155"/>
+        <use href="#bloom" x="240" y="155"/>
+        <path d="M35 180 L180 330 L325 180 L225 220 L180 190 L135 220Z" fill="url(#flowerWrap)" stroke="#dba3b4"/>
+        <path d="M180 300 Q130 260 130 290 Q130 315 180 300 Q230 260 230 290 Q230 315 180 300" fill="#d47798"/>
+        <g class="envelope" role="button" tabindex="0" aria-label="Open your love letter" onclick="openBouquetLetter()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openBouquetLetter()}">
+          <rect x="125" y="195" width="110" height="70" rx="5" fill="#fffaf3" stroke="#d5a4b3"/>
+          <path d="M125 197 L180 238 L235 197" fill="#f2cbd7" stroke="#d5a4b3"/>
+          <path d="M180 227 C166 211 158 232 180 245 C202 232 194 211 180 227Z" fill="#d47798"/>
+        </g>
+      </svg>
+      <p class="lead">♡ Tap the envelope to read your message ♡</p>
+      <div class="bouquet-note" id="bouquetNote">
+        <div class="bouquet-paper">
+          <h3>To my love, ♡</h3>
+          <p>Here are flowers that will never fade, and a little reminder that you are loved more than you know. Thank you for making my life more beautiful. I love you, always. Merry Christmas!</p>
+          <p><strong>Always yours,<br>Dustine ♡</strong></p>
+          <button class="button secondary" onclick="closeBouquetLetter()">Close letter</button>
+        </div>
+      </div>
+      <div class="nav-group">
+        <button class="button secondary" onclick="goToSlide('promise', 'left')">← Back</button>
+        <button class="button secondary" onclick="goToSlide('home', 'left')">🏠 Home</button>
+      </div>
+    </div>
+
     <!-- PROMISE SECTION -->
     <div class="view-section" id="promise">
       <h2>One little promise</h2>
@@ -303,7 +369,7 @@
       </div>
       <div class="nav-group">
         <button class="button secondary" onclick="goToSlide('reasons', 'left')">← Back</button>
-        <button class="button secondary" onclick="goToSlide('home', 'left')">🏠 Home</button>
+        <button class="button" onclick="goToSlide('bouquet', 'right')">Your flowers 🌷</button>
       </div>
     </div>
 
@@ -327,6 +393,8 @@
 
   // Audio Controls & Autoplay Policy Unlock
   const audio = document.getElementById('bgAudio');
+  const letterAudio = document.getElementById('letterAudio');
+  let resumeBackgroundMusic = false;
   const musicToggle = document.getElementById('musicToggle');
   const musicBtnIcon = document.getElementById('musicBtnIcon');
   const eqBars = document.getElementById('eqBars');
@@ -376,7 +444,7 @@
   document.addEventListener('click', handleFirstInteraction, { passive: true });
 
   // Slideshow transition logic
-  const slideOrder = ['home', 'letter', 'reasons', 'promise'];
+  const slideOrder = ['home', 'letter', 'reasons', 'promise', 'bouquet'];
   
   function goToSlide(targetId, direction) {
     const container = document.getElementById('cardContainer');
@@ -439,6 +507,33 @@
     const note = document.getElementById('surprise');
     note.style.display = note.style.display === 'block' ? 'none' : 'block';
   });
+
+  function openBouquetLetter() {
+    document.getElementById('bouquetNote').classList.add('open');
+
+    // Remember whether the background music was playing
+    resumeBackgroundMusic = isPlaying;
+
+    // Pause the original music and play the special letter song
+    pauseMusic();
+    letterAudio.currentTime = 0;
+    letterAudio.play().catch(error => {
+      console.log('Unable to play letter music:', error);
+    });
+  }
+
+  function closeBouquetLetter() {
+    document.getElementById('bouquetNote').classList.remove('open');
+
+    // Stop the special song
+    letterAudio.pause();
+    letterAudio.currentTime = 0;
+
+    // Resume the original music only if it was playing before
+    if (resumeBackgroundMusic) {
+      playMusic();
+    }
+  }
 </script>
 </body>
 </html>
