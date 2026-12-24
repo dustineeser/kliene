@@ -1122,21 +1122,18 @@
   try { passInput.value = localStorage.getItem(PASS_KEY) || ''; } catch {}
   if (passInput.value) loadAlbum();
 
-    // Stay on the same page after refreshing
+  // Stay on the same page after refreshing
   const originalGoToSlide = goToSlide;
   goToSlide = (targetId, direction) => {
     try { sessionStorage.setItem('currentPage', targetId); } catch {}
     originalGoToSlide(targetId, direction);
   };
-
   let savedPage = null;
   try { savedPage = sessionStorage.getItem('currentPage'); } catch {}
   if (slideOrder.includes(savedPage)) {
-    document.querySelectorAll('.view-section').forEach(sec =>
-      sec.classList.toggle('active', sec.id === savedPage));
+    document.querySelectorAll('.view-section').forEach(sec => sec.classList.toggle('active', sec.id === savedPage));
     updateActiveNavLink(savedPage);
   }
-  
 </script>
 </body>
 </html>
