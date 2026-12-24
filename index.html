@@ -30,6 +30,135 @@
     touch-action: manipulation;
   }
 
+  /* Menu Toggle Button (Top Left) */
+  .menu-toggle {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top));
+    left: calc(12px + env(safe-area-inset-left));
+    z-index: 20;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 8px 24px rgba(40, 115, 70, 0.15);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+  .menu-toggle:active { transform: scale(0.94); }
+  .menu-toggle span {
+    width: 20px;
+    height: 2.5px;
+    background: #287346;
+    border-radius: 2px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+
+  /* Side Navigation Drawer */
+  .sidenav-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    background: rgba(41, 75, 55, 0.3);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+  .sidenav-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sidenav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 30;
+    width: min(270px, 80vw);
+    background: rgba(245, 255, 247, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 12px 0 40px rgba(41, 75, 55, 0.18);
+    padding: calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .sidenav.open { transform: translateX(0); }
+
+  .sidenav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #d5f0dc;
+  }
+  .sidenav-title {
+    font-family: Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #287346;
+  }
+  .sidenav-close {
+    background: #eaf8ee;
+    border: 1px solid #a8e0b9;
+    color: #287346;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sidenav-links { display: flex; flex-direction: column; gap: 6px; }
+  .sidenav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .sidenav-link:hover { background: #eaf8ee; }
+  .sidenav-link.active {
+    background: #378653;
+    color: white;
+    box-shadow: 0 6px 14px rgba(55, 134, 83, 0.22);
+  }
+
+  .sidenav-footer {
+    margin-top: auto;
+    font-size: 0.8rem;
+    color: #43845a;
+    text-align: center;
+    padding-top: 12px;
+    border-top: 1px solid #d5f0dc;
+  }
+
   /* Audio Widget */
   .music-widget {
     position: fixed;
@@ -63,35 +192,13 @@
     box-shadow: 0 4px 10px rgba(55, 134, 83, 0.3);
   }
 
-  .music-text {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #287346;
-  }
-
-  /* Animated Equalizer */
-  .eq-bars {
-    display: flex;
-    align-items: flex-end;
-    gap: 2px;
-    height: 14px;
-  }
-
-  .eq-bar {
-    width: 3px;
-    background: #378653;
-    border-radius: 2px;
-    height: 4px;
-  }
-
+  .music-text { font-size: 0.8rem; font-weight: 700; color: #287346; }
+  .eq-bars { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+  .eq-bar { width: 3px; background: #378653; border-radius: 2px; height: 4px; }
   .playing .eq-bar:nth-child(1) { animation: eq 0.6s infinite ease-in-out alternate; }
   .playing .eq-bar:nth-child(2) { animation: eq 0.8s infinite ease-in-out alternate 0.2s; }
   .playing .eq-bar:nth-child(3) { animation: eq 0.5s infinite ease-in-out alternate 0.4s; }
-
-  @keyframes eq {
-    0% { height: 4px; }
-    100% { height: 14px; }
-  }
+  @keyframes eq { 0% { height: 4px; } 100% { height: 14px; } }
 
   /* Background Floating Hearts */
   .hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
@@ -106,13 +213,13 @@
     align-items: center;
     justify-content: center;
     padding: clamp(12px, 3vw, 20px);
-    padding-top: calc(56px + env(safe-area-inset-top));
+    padding-top: calc(68px + env(safe-area-inset-top));
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
   }
 
   .view-container {
     width: min(720px, 100%);
-    max-height: calc(100dvh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     background: rgba(255, 255, 255, 0.88);
@@ -132,7 +239,6 @@
   .view-container.slide-out-left { opacity: 0; transform: scale(0.95) translateX(-40px); }
   .view-container.slide-out-right { opacity: 0; transform: scale(0.95) translateX(40px); }
   .view-container.slide-in { animation: slideInFromRight 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
-
   @keyframes slideInFromRight {
     from { opacity: 0; transform: scale(0.95) translateX(40px); }
     to { opacity: 1; transform: scale(1) translateY(0); }
@@ -166,8 +272,10 @@
     transition: transform 0.15s ease, background 0.2s ease;
     touch-action: manipulation;
   }
+  .button:disabled { opacity: 0.6; cursor: not-allowed; }
   .button:active { transform: scale(0.96); background: #286b40; }
   .button.secondary { background: #eaf8ee; color: #287346; box-shadow: none; border: 1px solid #a8e0b9; }
+  .button.small { min-height: 36px; padding: 6px 14px; font-size: 0.82rem; margin: 0; }
 
   h2 { font: bold clamp(1.6rem, 5vw, 2.3rem) Georgia, serif; color: #287346; text-align: center; margin: 0 0 10px; }
   .lead { text-align: center; line-height: 1.5; max-width: 650px; margin: 0 auto 18px; font-size: 0.9rem; }
@@ -202,14 +310,81 @@
   }
   @keyframes appear { from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none} }
 
-  .nav-group {
-    margin-top: 20px;
+  /* Diary Styles */
+  .diary-sync-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #eaf8ee;
+    color: #287346;
+    border: 1px solid #a8e0b9;
+    margin-bottom: 12px;
+  }
+  .diary-form {
+    text-align: left;
+    background: #fffdfd;
+    border-radius: 18px;
+    padding: 16px;
+    border: 1px solid #d5f0dc;
+    box-shadow: 0 8px 20px rgba(40, 115, 70, 0.06);
+    margin-bottom: 14px;
+  }
+  .diary-input, .diary-textarea {
+    width: 100%;
+    border: 1.5px solid #cde8d5;
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-family: Georgia, serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #f9fffb;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  .diary-input:focus, .diary-textarea:focus { border-color: #378653; background: #ffffff; }
+  .diary-input { margin-bottom: 10px; font-weight: 700; }
+  .diary-textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+  .diary-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 8px; flex-wrap: wrap; }
+  .diary-btn-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .diary-status { font-size: 0.85rem; color: #378653; font-weight: 700; opacity: 0; transition: opacity 0.3s ease; }
+  .diary-status.show { opacity: 1; }
+
+  .diary-backup-bar {
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    background: rgba(234, 248, 238, 0.7);
+    border: 1px dashed #a8e0b9;
+    border-radius: 14px;
+    font-size: 0.82rem;
+    color: #287346;
   }
 
+  .diary-list { display: flex; flex-direction: column; gap: 12px; text-align: left; }
+  .diary-entry {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 14px 16px;
+    border-left: 4px solid #8fd0a2;
+    box-shadow: 0 6px 16px rgba(40, 115, 70, 0.06);
+    animation: appear 0.3s ease;
+  }
+  .diary-entry-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .diary-entry-title { font-family: Georgia, serif; font-weight: bold; font-size: 1.05rem; color: #287346; margin: 0; }
+  .diary-entry-date { font-size: 0.75rem; color: #5da878; display: block; margin-top: 2px; }
+  .diary-entry-body { margin: 0; font-family: Georgia, serif; font-size: 0.92rem; line-height: 1.6; white-space: pre-wrap; color: var(--ink); }
+  .diary-entry-controls { display: flex; gap: 6px; flex-shrink: 0; }
+  .diary-edit { background: #eaf8ee; color: #287346; border: 1px solid #a8e0b9; border-radius: 8px; padding: 4px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+  .diary-delete { background: #fdedee; color: #b84a5a; border: 1px solid #f5cfd4; border-radius: 8px; padding: 4px 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+  .diary-empty { text-align: center; font-size: 0.9rem; color: #5da878; padding: 18px 10px; background: rgba(234, 248, 238, 0.6); border-radius: 14px; }
+
+  .nav-group { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; } }
 
   .bouquet { width:min(100%,360px); display:block; margin:auto; }
@@ -220,28 +395,55 @@
   .bouquet-paper { background:#fffaf3; padding:28px; border-radius:12px; box-shadow:0 12px 35px #294b3744; animation:appear .4s ease; max-width:400px; }
   .bouquet-paper h3 { font:1.6rem Georgia,serif; color:#287346; }
   .bouquet-paper p { font:1rem/1.7 Georgia,serif; }
+
+  /* Photo Album */
+  .album-bar { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .album-bar .diary-input { max-width:220px; margin:0; }
+  .album-status { min-height:1.4em; font-size:.85rem; font-weight:700; color:#287346; margin:6px 0; }
+  .album-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:12px; }
+  .album-photo { border:0; padding:7px 7px 22px; background:#fff; border-radius:4px; box-shadow:0 6px 16px rgba(40,115,70,.14); cursor:pointer; }
+  .album-photo img { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#eaf8ee; }
+  .album-grid .diary-empty { grid-column:1/-1; }
+  .lightbox { display:none; position:fixed; inset:0; z-index:40; background:rgba(20,40,28,.94); flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
+  .lightbox.open { display:flex; }
+  .lightbox img { max-width:100%; max-height:calc(100dvh - 140px); object-fit:contain; border-radius:6px; }
+  .lightbox div { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+  .lightbox .button { margin:0; }
 </style>
 </head>
 <body>
 
-<!-- Background Audio Player linked to your Google Drive file -->
 <audio id="bgAudio" loop preload="auto">
   <source src="./music/its_you.mp3" type="audio/mpeg">
 </audio>
-
-<!-- Special music that plays when the envelope is opened -->
 <audio id="letterAudio" loop preload="auto">
   <source src="./music/mistletoe.mp3" type="audio/mpeg">
 </audio>
 
-<!-- Audio Widget -->
+<button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation menu" aria-expanded="false">
+  <span></span><span></span><span></span>
+</button>
+<div class="sidenav-overlay" id="sidenavOverlay"></div>
+<nav class="sidenav" id="sidenav" aria-label="Page navigation">
+  <div class="sidenav-header">
+    <span class="sidenav-title">Just For You 💗</span>
+    <button class="sidenav-close" id="sidenavClose" type="button" aria-label="Close navigation menu">✕</button>
+  </div>
+  <div class="sidenav-links">
+    <button class="sidenav-link active" data-target="home" onclick="navTo('home')">🏠 Home</button>
+    <button class="sidenav-link" data-target="letter" onclick="navTo('letter')">💌 Your Letter</button>
+    <button class="sidenav-link" data-target="reasons" onclick="navTo('reasons')">✨ Things I Love</button>
+    <button class="sidenav-link" data-target="promise" onclick="navTo('promise')">🫶 My Promise</button>
+    <button class="sidenav-link" data-target="bouquet" onclick="navTo('bouquet')">🌷 Your Flowers</button>
+    <button class="sidenav-link" data-target="diary" onclick="navTo('diary')">📖 Our Diary</button>
+    <button class="sidenav-link" data-target="album" onclick="navTo('album')">📷 Our Album</button>
+  </div>
+  <div class="sidenav-footer">Always yours, Dustine ♡</div>
+</nav>
+
 <div class="music-widget" id="musicToggle" role="button" aria-label="Toggle Background Music">
   <div class="music-btn" id="musicBtnIcon">▶</div>
-  <div class="eq-bars" id="eqBars">
-    <div class="eq-bar"></div>
-    <div class="eq-bar"></div>
-    <div class="eq-bar"></div>
-  </div>
+  <div class="eq-bars" id="eqBars"><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div></div>
   <span class="music-text" id="musicText">Music</span>
 </div>
 
@@ -249,20 +451,14 @@
 
 <main>
   <div class="view-container" id="cardContainer">
-    
-    <!-- HOME SECTION -->
     <div class="view-section active" id="home">
       <div class="big-heart" aria-hidden="true">💗</div>
       <div class="eyebrow">A little corner of the internet, just for you</div>
       <h1>For My<br>Favorite Girl</h1>
       <p class="subtitle">If I could give you one thing in this world, it would be the chance to see yourself through my eyes. Maybe then you'd understand just how special you are to me.</p>
-      
-      <div>
-        <button class="button" onclick="goToSlide('letter', 'right')">Open your letter 💌</button>
-      </div>
+      <div><button class="button" onclick="goToSlide('letter', 'right')">Open your letter 💌</button></div>
     </div>
 
-    <!-- LETTER SECTION -->
     <div class="view-section" id="letter">
       <h2>A letter for you</h2>
       <p class="lead">For the girl who makes ordinary days feel a little more beautiful.</p>
@@ -280,7 +476,6 @@
       </div>
     </div>
 
-    <!-- REASONS SECTION -->
     <div class="view-section" id="reasons">
       <h2>Little things I love about you</h2>
       <p class="lead">It's never just one big thing. It's a hundred little things that make you, you.</p>
@@ -299,8 +494,26 @@
       </div>
     </div>
 
+    <div class="view-section" id="promise">
+      <h2>One little promise</h2>
+      <p class="lead">Not a promise that everything will always be perfect, but a promise to keep showing up.</p>
+      <div class="promise">
+        <h3>It's you and me, love. 🫶</h3>
+        <p>I promise to keep learning how to love you better, to make room for your feelings, to communicate honestly, and to remember that we're on the same team—even on the hard days.</p>
+      </div>
+      <div style="text-align:center;margin-top:20px">
+        <button class="button" id="surpriseBtn" type="button">One last thing… 💝</button>
+        <div id="surprise" role="status">
+          In case you ever forget: you are loved, you are appreciated, and you matter so much to me. You don't have to do anything extraordinary to deserve that love. Just being you is enough. <br>
+          <span style="font-size:1.2rem; font-weight: bold; color: #287346;">I love you, always. 💗</span>
+        </div>
+      </div>
+      <div class="nav-group">
+        <button class="button secondary" onclick="goToSlide('reasons', 'left')">← Back</button>
+        <button class="button" onclick="goToSlide('bouquet', 'right')">Your flowers 🌷</button>
+      </div>
+    </div>
 
-    <!-- BOUQUET SECTION -->
     <div class="view-section" id="bouquet">
       <h2>A bouquet for you 🌷</h2>
       <p class="lead">These flowers will never wilt, just like my love for you.</p>
@@ -348,36 +561,80 @@
       </div>
       <div class="nav-group">
         <button class="button secondary" onclick="goToSlide('promise', 'left')">← Back</button>
+        <button class="button" onclick="goToSlide('diary', 'right')">Our Diary 📖</button>
+      </div>
+    </div>
+
+    <div class="view-section" id="diary">
+      <h2>Our Diary 📖</h2>
+      <div class="diary-sync-badge" id="diarySyncBadge">Local mode (add Apps Script URL to sync)</div>
+      <p class="lead">A shared space for thoughts, little memories, and feelings.</p>
+
+      <div class="diary-form">
+        <input type="text" id="diaryTitle" class="diary-input" placeholder="Title (e.g., Today's little win)" maxlength="80">
+        <textarea id="diaryBody" class="diary-textarea" placeholder="Write what's on your mind, love..."></textarea>
+        <div class="diary-actions">
+          <span class="diary-status" id="diaryStatus">Saved! ♡</span>
+          <div class="diary-btn-group">
+            <button class="button secondary small" id="cancelEditBtn" type="button" onclick="cancelEdit()" style="display:none;">Cancel</button>
+            <button class="button" id="saveDiaryBtn" type="button" onclick="saveDiaryEntry()" style="margin:0;">Save Entry 💾</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="diary-backup-bar">
+        <span>Backup your memories:</span>
+        <div class="diary-btn-group">
+          <button class="button secondary small" type="button" onclick="exportDiaryJSON()">Export JSON ⬇️</button>
+          <button class="button secondary small" type="button" onclick="document.getElementById('importDiaryInput').click()">Import JSON ⬆️</button>
+          <input type="file" id="importDiaryInput" accept=".json,application/json" style="display:none;" onchange="importDiaryJSON(event)">
+        </div>
+      </div>
+
+      <div class="diary-list" id="diaryList"></div>
+
+      <div class="nav-group">
+        <button class="button secondary" onclick="goToSlide('bouquet', 'left')">← Back</button>
+        <button class="button" onclick="goToSlide('album', 'right')">Our Album 📷</button>
+      </div>
+    </div>
+
+    <div class="view-section" id="album">
+      <h2>Our Album 📷</h2>
+      <p class="lead">All our pictures, kept in one place.</p>
+      <div class="album-bar">
+        <input type="password" id="albumPasscode" class="diary-input" placeholder="Album passcode" aria-label="Album passcode" onkeydown="if(event.key==='Enter')loadAlbum()">
+        <button class="button secondary small" type="button" onclick="loadAlbum()">Open album</button>
+        <button class="button small" type="button" onclick="document.getElementById('albumInput').click()" id="albumUploadBtn">Add photos</button>
+        <input type="file" id="albumInput" accept="image/*" multiple hidden onchange="uploadPhotos(this)">
+      </div>
+      <div class="album-status" id="albumStatus" role="status"></div>
+      <div class="album-grid" id="albumGrid"></div>
+      <div class="nav-group">
+        <button class="button secondary" onclick="goToSlide('diary', 'left')">← Back</button>
         <button class="button secondary" onclick="goToSlide('home', 'left')">🏠 Home</button>
       </div>
     </div>
-
-    <!-- PROMISE SECTION -->
-    <div class="view-section" id="promise">
-      <h2>One little promise</h2>
-      <p class="lead">Not a promise that everything will always be perfect, but a promise to keep showing up.</p>
-      <div class="promise">
-        <h3>It's you and me, love. 🫶</h3>
-        <p>I promise to keep learning how to love you better, to make room for your feelings, to communicate honestly, and to remember that we're on the same team—even on the hard days.</p>
-      </div>
-      <div style="text-align:center;margin-top:20px">
-        <button class="button" id="surpriseBtn" type="button">One last thing… 💝</button>
-        <div id="surprise" role="status">
-          In case you ever forget: you are loved, you are appreciated, and you matter so much to me. You don't have to do anything extraordinary to deserve that love. Just being you is enough. <br>
-          <span style="font-size:1.2rem; font-weight: bold; color: #287346;">I love you, always. 💗</span>
-        </div>
-      </div>
-      <div class="nav-group">
-        <button class="button secondary" onclick="goToSlide('reasons', 'left')">← Back</button>
-        <button class="button" onclick="goToSlide('bouquet', 'right')">Your flowers 🌷</button>
-      </div>
-    </div>
-
   </div>
 </main>
 
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <img id="lightboxImg" alt="">
+  <div>
+    <button class="button secondary" type="button" onclick="stepPhoto(-1)">← Previous</button>
+    <button class="button secondary" type="button" onclick="stepPhoto(1)">Next →</button>
+    <button class="button secondary" type="button" onclick="deletePhoto()">Delete</button>
+    <button class="button" type="button" onclick="closePhoto()">Close</button>
+  </div>
+</div>
+
 <script>
-  // Floating background hearts generator
+  const SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwftVcuzidvr0ZnPM5Rg-h-Ah_TT0686uGTSppqo-NASgPI7OOgpw3u7gydJKdr8Xw/exec';
+  const sheetsEnabled =
+    SHEETS_WEBAPP_URL.startsWith('https://script.google.com/') &&
+    !SHEETS_WEBAPP_URL.includes('YOUR_');
+
+  // Floating background hearts
   const heartLayer = document.getElementById('hearts');
   const symbols = ['♡','♥','💕','✧'];
   for (let i = 0; i < 20; i++) {
@@ -391,7 +648,31 @@
     heartLayer.appendChild(heart);
   }
 
-  // Audio Controls & Autoplay Policy Unlock
+  // Side nav
+  const menuToggle = document.getElementById('menuToggle');
+  const sidenav = document.getElementById('sidenav');
+  const sidenavOverlay = document.getElementById('sidenavOverlay');
+  const sidenavClose = document.getElementById('sidenavClose');
+
+  function openSideNav() { sidenav.classList.add('open'); sidenavOverlay.classList.add('open'); menuToggle.setAttribute('aria-expanded', 'true'); }
+  function closeSideNav() { sidenav.classList.remove('open'); sidenavOverlay.classList.remove('open'); menuToggle.setAttribute('aria-expanded', 'false'); }
+  menuToggle.addEventListener('click', openSideNav);
+  sidenavClose.addEventListener('click', closeSideNav);
+  sidenavOverlay.addEventListener('click', closeSideNav);
+
+  function updateActiveNavLink(targetId) {
+    document.querySelectorAll('.sidenav-link').forEach(link => link.classList.toggle('active', link.dataset.target === targetId));
+  }
+
+  const slideOrder = ['home', 'letter', 'reasons', 'promise', 'bouquet', 'diary', 'album'];
+  function navTo(targetId) {
+    closeSideNav();
+    const currentActive = document.querySelector('.view-section.active').id;
+    if (currentActive === targetId) return;
+    goToSlide(targetId, slideOrder.indexOf(targetId) >= slideOrder.indexOf(currentActive) ? 'right' : 'left');
+  }
+
+  // Audio
   const audio = document.getElementById('bgAudio');
   const letterAudio = document.getElementById('letterAudio');
   let resumeBackgroundMusic = false;
@@ -403,34 +684,13 @@
   let hasInteracted = false;
 
   function playMusic() {
-    audio.play().then(() => {
-      isPlaying = true;
-      musicBtnIcon.textContent = '⏸';
-      eqBars.classList.add('playing');
-      musicText.textContent = 'Playing';
-    }).catch(err => {
-      console.log('Autoplay prevented. User tap required.');
-    });
+    audio.play().then(() => { isPlaying = true; musicBtnIcon.textContent = '⏸'; eqBars.classList.add('playing'); musicText.textContent = 'Playing'; }).catch(() => {});
   }
-
   function pauseMusic() {
-    audio.pause();
-    isPlaying = false;
-    musicBtnIcon.textContent = '▶';
-    eqBars.classList.remove('playing');
-    musicText.textContent = 'Music';
+    audio.pause(); isPlaying = false; musicBtnIcon.textContent = '▶'; eqBars.classList.remove('playing'); musicText.textContent = 'Music';
   }
+  musicToggle.addEventListener('click', (e) => { e.stopPropagation(); isPlaying ? pauseMusic() : playMusic(); });
 
-  musicToggle.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (isPlaying) {
-      pauseMusic();
-    } else {
-      playMusic();
-    }
-  });
-
-  // Unlock audio on first touch/tap anywhere on mobile screen
   function handleFirstInteraction() {
     if (!hasInteracted) {
       hasInteracted = true;
@@ -439,70 +699,34 @@
       document.removeEventListener('click', handleFirstInteraction);
     }
   }
-
   document.addEventListener('touchstart', handleFirstInteraction, { passive: true });
   document.addEventListener('click', handleFirstInteraction, { passive: true });
 
-  // Slideshow transition logic
-  const slideOrder = ['home', 'letter', 'reasons', 'promise', 'bouquet'];
-  
   function goToSlide(targetId, direction) {
     const container = document.getElementById('cardContainer');
-    
-    // Slide out current card
+    updateActiveNavLink(targetId);
     container.classList.add(direction === 'right' ? 'slide-out-left' : 'slide-out-right');
-
     setTimeout(() => {
-      // Hide all sections, show target section
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
       document.getElementById(targetId).classList.add('active');
-      
-      // Reset scroll position of the container
       container.scrollTop = 0;
-
-      // Remove exit classes and slide in the new card
       container.classList.remove('slide-out-left', 'slide-out-right');
       container.classList.add('slide-in');
-
-      setTimeout(() => {
-        container.classList.remove('slide-in');
-      }, 400);
+      setTimeout(() => container.classList.remove('slide-in'), 400);
     }, 300);
   }
 
-  // Swipe gesture support for touchscreen navigation
-  let touchStartX = 0;
-  let touchEndX = 0;
+  let touchStartX = 0, touchEndX = 0;
   const container = document.getElementById('cardContainer');
-
-  container.addEventListener('touchstart', e => {
-    touchStartX = e.changedTouches[0].screenX;
-  }, { passive: true });
-
+  container.addEventListener('touchstart', e => { if (!e.target.closest('input, textarea')) touchStartX = e.changedTouches[0].screenX; }, { passive: true });
   container.addEventListener('touchend', e => {
+    if (e.target.closest('input, textarea')) return;
     touchEndX = e.changedTouches[0].screenX;
-    handleSwipe();
+    const idx = slideOrder.indexOf(document.querySelector('.view-section.active').id);
+    if (touchStartX - touchEndX > 50 && idx < slideOrder.length - 1) goToSlide(slideOrder[idx + 1], 'right');
+    else if (touchEndX - touchStartX > 50 && idx > 0) goToSlide(slideOrder[idx - 1], 'left');
   }, { passive: true });
 
-  function handleSwipe() {
-    const swipeThreshold = 50;
-    const currentActive = document.querySelector('.view-section.active').id;
-    const currentIndex = slideOrder.indexOf(currentActive);
-
-    if (touchStartX - touchEndX > swipeThreshold) {
-      // Swipe Left -> Next Slide
-      if (currentIndex < slideOrder.length - 1) {
-        goToSlide(slideOrder[currentIndex + 1], 'right');
-      }
-    } else if (touchEndX - touchStartX > swipeThreshold) {
-      // Swipe Right -> Previous Slide
-      if (currentIndex > 0) {
-        goToSlide(slideOrder[currentIndex - 1], 'left');
-      }
-    }
-  }
-
-  // Toggle surprise note
   document.getElementById('surpriseBtn').addEventListener('click', () => {
     const note = document.getElementById('surprise');
     note.style.display = note.style.display === 'block' ? 'none' : 'block';
@@ -510,30 +734,409 @@
 
   function openBouquetLetter() {
     document.getElementById('bouquetNote').classList.add('open');
-
-    // Remember whether the background music was playing
     resumeBackgroundMusic = isPlaying;
-
-    // Pause the original music and play the special letter song
     pauseMusic();
     letterAudio.currentTime = 0;
-    letterAudio.play().catch(error => {
-      console.log('Unable to play letter music:', error);
+    letterAudio.play().catch(() => {});
+  }
+  function closeBouquetLetter() {
+    document.getElementById('bouquetNote').classList.remove('open');
+    letterAudio.pause();
+    letterAudio.currentTime = 0;
+    if (resumeBackgroundMusic) playMusic();
+  }
+
+  // Diary (Google Sheets Apps Script + localStorage cache)
+  const DIARY_KEY = 'favorite_girl_diary_entries';
+  let entriesCache = [];
+  let editingEntryId = null;
+
+  function formatDate(isoOrString) {
+    const d = new Date(isoOrString);
+    return Number.isNaN(d.getTime())
+      ? String(isoOrString || '')
+      : d.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+
+  function readLocalEntries() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DIARY_KEY));
+      return Array.isArray(raw) ? raw : [];
+    } catch { return []; }
+  }
+
+  function writeLocalEntries(items) {
+    localStorage.setItem(DIARY_KEY, JSON.stringify(items));
+  }
+
+  function showDiaryStatus(message) {
+    const status = document.getElementById('diaryStatus');
+    status.textContent = message;
+    status.classList.add('show');
+    clearTimeout(status._timer);
+    status._timer = setTimeout(() => status.classList.remove('show'), 2500);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  function renderDiaryEntries() {
+    const list = document.getElementById('diaryList');
+    if (!entriesCache.length) {
+      list.innerHTML = '<div class="diary-empty">No diary entries yet. Write your first note above! ♡</div>';
+      return;
+    }
+    list.innerHTML = entriesCache.map(entry => `
+      <div class="diary-entry">
+        <div class="diary-entry-header">
+          <div>
+            <h3 class="diary-entry-title">${escapeHtml(entry.title)}</h3>
+            <span class="diary-entry-date">${escapeHtml(entry.date)}${entry.edited ? ' (edited)' : ''}</span>
+          </div>
+          <div class="diary-entry-controls">
+            <button class="diary-edit" type="button" onclick="startEditEntry(${entry.id})">Edit</button>
+            <button class="diary-delete" type="button" onclick="deleteDiaryEntry(${entry.id})">Delete</button>
+          </div>
+        </div>
+        <p class="diary-entry-body">${escapeHtml(entry.body)}</p>
+      </div>
+    `).join('');
+  }
+
+  async function sheetsRequest(payload) {
+    const res = await fetch(SHEETS_WEBAPP_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || data.ok === false) {
+      throw new Error(data.error || 'Sheets request failed');
+    }
+    return data;
+  }
+
+  async function loadDiaryEntries() {
+    const badge = document.getElementById('diarySyncBadge');
+    entriesCache = readLocalEntries();
+    renderDiaryEntries();
+
+    if (!sheetsEnabled) {
+      badge.textContent = 'Local mode (add Apps Script URL to sync)';
+      return;
+    }
+
+    try {
+      const res = await fetch(`${SHEETS_WEBAPP_URL}?t=${Date.now()}`, { redirect: 'follow' });
+      const data = await res.json();
+      entriesCache = (data.entries || []).map(row => ({
+        id: Number(row.id),
+        title: row.title || 'Untitled Entry',
+        body: row.body || '',
+        date: formatDate(row.created_at),
+        edited: Boolean(row.edited)
+      }));
+      writeLocalEntries(entriesCache);
+      badge.textContent = 'Synced with Google Sheets';
+      renderDiaryEntries();
+    } catch {
+      badge.textContent = 'Offline / using local cache';
+    }
+  }
+
+  async function saveDiaryEntry() {
+    const titleInput = document.getElementById('diaryTitle');
+    const bodyInput = document.getElementById('diaryBody');
+    const saveBtn = document.getElementById('saveDiaryBtn');
+    const title = titleInput.value.trim() || 'Untitled Entry';
+    const body = bodyInput.value.trim();
+    if (!body) { bodyInput.focus(); return; }
+
+    saveBtn.disabled = true;
+    try {
+      if (editingEntryId !== null) {
+        if (sheetsEnabled) {
+          await sheetsRequest({ action: 'update', id: editingEntryId, title, body });
+          await loadDiaryEntries();
+        } else {
+          entriesCache = entriesCache.map(e => e.id === editingEntryId ? { ...e, title, body, edited: true } : e);
+          writeLocalEntries(entriesCache);
+          renderDiaryEntries();
+        }
+        cancelEdit();
+        showDiaryStatus('Updated! ♡');
+        return;
+      }
+
+      if (sheetsEnabled) {
+        await sheetsRequest({ action: 'create', title, body });
+        await loadDiaryEntries();
+      } else {
+        entriesCache.unshift({ id: Date.now(), title, body, date: formatDate(new Date().toISOString()) });
+        writeLocalEntries(entriesCache);
+        renderDiaryEntries();
+      }
+      titleInput.value = '';
+      bodyInput.value = '';
+      showDiaryStatus('Saved! ♡');
+    } catch {
+      showDiaryStatus('Sheet save failed—check Web App URL/access.');
+    } finally {
+      saveBtn.disabled = false;
+    }
+  }
+
+  function startEditEntry(id) {
+    const entry = entriesCache.find(e => e.id === id);
+    if (!entry) return;
+    editingEntryId = id;
+    document.getElementById('diaryTitle').value = entry.title;
+    document.getElementById('diaryBody').value = entry.body;
+    document.getElementById('saveDiaryBtn').textContent = 'Update Entry ✏️';
+    document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+    document.getElementById('diaryBody').focus();
+    document.getElementById('cardContainer').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function cancelEdit() {
+    editingEntryId = null;
+    document.getElementById('diaryTitle').value = '';
+    document.getElementById('diaryBody').value = '';
+    document.getElementById('saveDiaryBtn').textContent = 'Save Entry 💾';
+    document.getElementById('cancelEditBtn').style.display = 'none';
+  }
+
+  async function deleteDiaryEntry(id) {
+    if (editingEntryId === id) cancelEdit();
+    if (sheetsEnabled) {
+      try {
+        await sheetsRequest({ action: 'delete', id });
+        await loadDiaryEntries();
+      } catch {
+        showDiaryStatus('Could not delete from Sheet.');
+        return;
+      }
+    } else {
+      entriesCache = entriesCache.filter(e => e.id !== id);
+      writeLocalEntries(entriesCache);
+      renderDiaryEntries();
+    }
+    showDiaryStatus('Deleted.');
+  }
+
+  function exportDiaryJSON() {
+    if (!entriesCache.length) { showDiaryStatus('Nothing to export yet.'); return; }
+    const blob = new Blob([JSON.stringify(entriesCache, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `our-diary-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showDiaryStatus('Backup exported! ⬇️');
+  }
+
+  function importDiaryJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!Array.isArray(imported)) { showDiaryStatus('Invalid backup file.'); return; }
+        const valid = imported.filter(item => item && typeof item.body === 'string' && item.body.trim());
+        if (!valid.length) { showDiaryStatus('No valid entries found.'); return; }
+
+        if (sheetsEnabled) {
+          for (const item of valid) {
+            await sheetsRequest({
+              action: 'create',
+              title: typeof item.title === 'string' ? item.title : 'Untitled Entry',
+              body: item.body
+            });
+          }
+          await loadDiaryEntries();
+          showDiaryStatus(`Imported ${valid.length} to Sheet! ⬆️`);
+        } else {
+          const existingIds = new Set(entriesCache.map(x => x.id));
+          let added = 0;
+          valid.forEach(item => {
+            const id = typeof item.id === 'number' ? item.id : Date.now() + Math.floor(Math.random() * 10000);
+            if (!existingIds.has(id)) {
+              entriesCache.push({ id, title: item.title || 'Untitled Entry', body: item.body, date: item.date || 'Imported entry', edited: Boolean(item.edited) });
+              existingIds.add(id);
+              added++;
+            }
+          });
+          entriesCache.sort((a, b) => b.id - a.id);
+          writeLocalEntries(entriesCache);
+          renderDiaryEntries();
+          showDiaryStatus(added ? `Imported ${added}! ⬆️` : 'No new entries found.');
+        }
+      } catch {
+        showDiaryStatus('Could not import JSON.');
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  loadDiaryEntries();
+
+  // Photo album (Google Drive through Apps Script)
+  const ALBUM_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbw0pIdQPQEt0FiC5Zz2xSRATW6ILC3jiBdqhhk_gXHQSt2rnKmpD02H44SU8HyFE0gx/exec';
+  const PASS_KEY = 'favorite_girl_album_passcode';
+  let photos = [];
+  let photoIndex = 0;
+  const passInput = document.getElementById('albumPasscode');
+  const photoUrl = (id, width) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${width}`;
+  const setAlbumStatus = msg => { document.getElementById('albumStatus').textContent = msg; };
+
+  async function albumRequest(payload) {
+    if (!ALBUM_WEBAPP_URL.startsWith('https://script.google.com/')) throw new Error('The album is not connected to Google Drive yet.');
+    if (!passInput.value) throw new Error('Enter the album passcode first.');
+    const res = await fetch(ALBUM_WEBAPP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ ...payload, passcode: passInput.value })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Google Drive request failed.');
+    return data;
+  }
+
+  function renderAlbum() {
+    const grid = document.getElementById('albumGrid');
+    grid.innerHTML = '';
+    if (!photos.length) {
+      grid.innerHTML = '<div class="diary-empty">No photos yet. Add our first one! ♡</div>';
+      return;
+    }
+    photos.forEach((photo, i) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'album-photo';
+      card.onclick = () => openPhoto(i);
+      const img = document.createElement('img');
+      img.src = photoUrl(photo.id, 400);
+      img.alt = photo.name;
+      img.loading = 'lazy';
+      card.appendChild(img);
+      grid.appendChild(card);
     });
   }
 
-  function closeBouquetLetter() {
-    document.getElementById('bouquetNote').classList.remove('open');
-
-    // Stop the special song
-    letterAudio.pause();
-    letterAudio.currentTime = 0;
-
-    // Resume the original music only if it was playing before
-    if (resumeBackgroundMusic) {
-      playMusic();
+  async function loadAlbum() {
+    setAlbumStatus('Opening the album…');
+    try {
+      photos = (await albumRequest({ action: 'list' })).photos;
+      try { localStorage.setItem(PASS_KEY, passInput.value); } catch {}
+      renderAlbum();
+      setAlbumStatus('');
+    } catch (err) {
+      setAlbumStatus(err.message);
     }
   }
+
+  // Shrinks large photos so they upload quickly (longest side 2000px, JPEG)
+  function shrinkPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', 0.88).split(',')[1]);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+      img.src = url;
+    });
+  }
+
+  async function uploadPhotos(input) {
+    const files = [...input.files];
+    input.value = '';
+    if (!files.length) return;
+    const button = document.getElementById('albumUploadBtn');
+    button.disabled = true;
+    let done = 0;
+    const failed = [];
+    for (const file of files) {
+      setAlbumStatus(`Uploading ${done + failed.length + 1} of ${files.length}…`);
+      try {
+        const data = await shrinkPhoto(file);
+        await albumRequest({ action: 'upload', name: file.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', data });
+        done++;
+      } catch (err) {
+        failed.push(`${file.name} (${err.message === 'unreadable' ? 'format not supported, try JPG or PNG' : err.message})`);
+      }
+    }
+    button.disabled = false;
+    if (done) await loadAlbum();
+    setAlbumStatus(failed.length ? `Uploaded ${done}. Failed: ${failed.join(', ')}` : `Uploaded ${done} ♡`);
+  }
+
+  function openPhoto(i) {
+    photoIndex = i;
+    const img = document.getElementById('lightboxImg');
+    img.src = photoUrl(photos[i].id, 1600);
+    img.alt = photos[i].name;
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closePhoto() { document.getElementById('lightbox').classList.remove('open'); }
+  function stepPhoto(step) { openPhoto((photoIndex + step + photos.length) % photos.length); }
+
+  async function deletePhoto() {
+    if (!confirm('Delete this photo from our album?')) return;
+    try {
+      await albumRequest({ action: 'delete', id: photos[photoIndex].id });
+      photos.splice(photoIndex, 1);
+      renderAlbum();
+      closePhoto();
+      setAlbumStatus('Deleted.');
+    } catch (err) {
+      closePhoto();
+      setAlbumStatus(err.message);
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (!document.getElementById('lightbox').classList.contains('open')) return;
+    if (e.key === 'Escape') closePhoto();
+    if (e.key === 'ArrowLeft') stepPhoto(-1);
+    if (e.key === 'ArrowRight') stepPhoto(1);
+  });
+
+  try { passInput.value = localStorage.getItem(PASS_KEY) || ''; } catch {}
+  if (passInput.value) loadAlbum();
+
+    // Stay on the same page after refreshing
+  const originalGoToSlide = goToSlide;
+  goToSlide = (targetId, direction) => {
+    try { sessionStorage.setItem('currentPage', targetId); } catch {}
+    originalGoToSlide(targetId, direction);
+  };
+
+  let savedPage = null;
+  try { savedPage = sessionStorage.getItem('currentPage'); } catch {}
+  if (slideOrder.includes(savedPage)) {
+    document.querySelectorAll('.view-section').forEach(sec =>
+      sec.classList.toggle('active', sec.id === savedPage));
+    updateActiveNavLink(savedPage);
+  }
+  
 </script>
 </body>
 </html>
