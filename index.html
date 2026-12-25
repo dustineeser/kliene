@@ -606,7 +606,7 @@
         <input type="password" id="albumPasscode" class="diary-input" placeholder="Album passcode" aria-label="Album passcode" onkeydown="if(event.key==='Enter')loadAlbum()">
         <button class="button secondary small" type="button" onclick="loadAlbum()">Open album</button>
         <button class="button small" type="button" onclick="document.getElementById('albumInput').click()" id="albumUploadBtn">Add photos</button>
-        <input type="file" id="albumInput" accept="image/*" multiple hidden onchange="uploadPhotos(this)">
+        <input type="file" id="albumInput" accept="image/*,.heic,.heif,.avif,.tif,.tiff,.bmp,.dng,.cr2,.nef,.arw" multiple hidden onchange="uploadPhotos(this)">
       </div>
       <div class="album-status" id="albumStatus" role="status"></div>
       <div class="album-grid" id="albumGrid"></div>
@@ -1065,6 +1065,27 @@
     });
   }
 
+  // Converts to a smaller JPEG when possible; otherwise uploads the original file.
+  async function preparePhoto(file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    const known = { jpg: 'jpeg', jpeg: 'jpeg', png: 'png', gif: 'gif', webp: 'webp', heic: 'heic', heif: 'heif', avif: 'avif', tif: 'tiff', tiff: 'tiff', bmp: 'bmp', svg: 'svg+xml' };
+    const type = file.type.startsWith('image/') ? file.type : 'image/' + (known[ext] || 'x-' + ext);
+    if (type !== 'image/gif') { // GIFs stay original so they keep moving
+      try {
+        const data = await shrinkPhoto(file);
+        return { name: file.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', data };
+      } catch {}
+    }
+    if (file.size > 25 * 1024 * 1024) throw new Error('over 25 MB');
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = () => reject(new Error('could not read the file'));
+      reader.readAsDataURL(file);
+    });
+    return { name: file.name, type, data };
+  }
+
   async function uploadPhotos(input) {
     const files = [...input.files];
     input.value = '';
@@ -1076,11 +1097,10 @@
     for (const file of files) {
       setAlbumStatus(`Uploading ${done + failed.length + 1} of ${files.length}…`);
       try {
-        const data = await shrinkPhoto(file);
-        await albumRequest({ action: 'upload', name: file.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', data });
+        await albumRequest({ action: 'upload', ...(await preparePhoto(file)) });
         done++;
       } catch (err) {
-        failed.push(`${file.name} (${err.message === 'unreadable' ? 'format not supported, try JPG or PNG' : err.message})`);
+        failed.push(`${file.name} (${err.message})`);
       }
     }
     button.disabled = false;
