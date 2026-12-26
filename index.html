@@ -993,6 +993,10 @@
   const PASS_KEY = 'favorite_girl_album_passcode';
   let photos = [];
   let photoIndex = 0;
+  const LOCK_AFTER = 5 * 60 * 1000; // lock after 5 minutes of inactivity
+  const ACTIVE_KEY = 'favorite_girl_album_last_active';
+  let lastActive = 0; // 0 means locked
+  let lockCount = 0;
   const passInput = document.getElementById('albumPasscode');
   const photoUrl = (id, width) => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${width}`;
   const setAlbumStatus = msg => { document.getElementById('albumStatus').textContent = msg; };
@@ -1033,9 +1037,12 @@
 
   async function loadAlbum() {
     setAlbumStatus('Opening the album…');
+    const locksBefore = lockCount;
     try {
-      photos = (await albumRequest({ action: 'list' })).photos;
-      try { localStorage.setItem(PASS_KEY, passInput.value); } catch {}
+      const data = await albumRequest({ action: 'list' });
+      if (locksBefore !== lockCount) return; // locked while loading
+      photos = data.photos;
+      startAlbumSession();
       renderAlbum();
       setAlbumStatus('');
     } catch (err) {
@@ -1139,8 +1146,57 @@
     if (e.key === 'ArrowRight') stepPhoto(1);
   });
 
-  try { passInput.value = localStorage.getItem(PASS_KEY) || ''; } catch {}
-  if (passInput.value) loadAlbum();
+  // Auto-lock: ask for the passcode again after a period of inactivity
+  function startAlbumSession() {
+    lastActive = Date.now();
+    try {
+      localStorage.setItem(PASS_KEY, passInput.value);
+      localStorage.setItem(ACTIVE_KEY, lastActive);
+    } catch {}
+  }
+
+  function lockAlbum() {
+    lastActive = 0;
+    lockCount++;
+    photos = [];
+    passInput.value = '';
+    document.getElementById('albumGrid').innerHTML = '';
+    document.getElementById('lightboxImg').removeAttribute('src');
+    closePhoto();
+    try {
+      localStorage.removeItem(PASS_KEY);
+      localStorage.removeItem(ACTIVE_KEY);
+    } catch {}
+    setAlbumStatus('The album is locked. Enter the passcode again ♡');
+  }
+
+  function checkAlbumLock() {
+    if (!lastActive) return;
+    // Don't lock in the middle of an upload
+    if (document.getElementById('albumUploadBtn').disabled) return startAlbumSession();
+    if (Date.now() - lastActive >= LOCK_AFTER) lockAlbum();
+  }
+
+  function noteActivity() {
+    checkAlbumLock(); // check first, so a late tap can't revive an expired session
+    if (lastActive && document.getElementById('album').classList.contains('active')) startAlbumSession();
+  }
+
+  ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(type =>
+    document.addEventListener(type, noteActivity, { capture: true, passive: true })
+  );
+  document.addEventListener('visibilitychange', checkAlbumLock);
+  setInterval(checkAlbumLock, 10000);
+
+  // On page load, reopen the album only if the session hasn't expired
+  try {
+    passInput.value = localStorage.getItem(PASS_KEY) || '';
+    lastActive = Number(localStorage.getItem(ACTIVE_KEY)) || 0;
+  } catch {}
+  if (passInput.value) {
+    if (Date.now() - lastActive < LOCK_AFTER) loadAlbum();
+    else lockAlbum();
+  }
 
   // Stay on the same page after refreshing
   const originalGoToSlide = goToSlide;
