@@ -1113,6 +1113,7 @@
     button.disabled = false;
     if (done) await loadAlbum();
     setAlbumStatus(failed.length ? `Uploaded ${done}. Failed: ${failed.join(', ')}` : `Uploaded ${done} ♡`);
+    if (!document.getElementById('album').classList.contains('active')) lockAlbum();
   }
 
   function openPhoto(i) {
@@ -1148,11 +1149,7 @@
 
   // Auto-lock: ask for the passcode again after a period of inactivity
   function startAlbumSession() {
-    lastActive = Date.now();
-    try {
-      localStorage.setItem(PASS_KEY, passInput.value);
-      localStorage.setItem(ACTIVE_KEY, lastActive);
-    } catch {}
+    lastActive = Date.now(); // the passcode is never saved on the device
   }
 
   function lockAlbum() {
@@ -1163,10 +1160,6 @@
     document.getElementById('albumGrid').innerHTML = '';
     document.getElementById('lightboxImg').removeAttribute('src');
     closePhoto();
-    try {
-      localStorage.removeItem(PASS_KEY);
-      localStorage.removeItem(ACTIVE_KEY);
-    } catch {}
     setAlbumStatus('The album is locked. Enter the passcode again ♡');
   }
 
@@ -1188,20 +1181,21 @@
   document.addEventListener('visibilitychange', checkAlbumLock);
   setInterval(checkAlbumLock, 10000);
 
-  // On page load, reopen the album only if the session hasn't expired
+  // Always start locked, and remove any passcode saved by an earlier version
   try {
-    passInput.value = localStorage.getItem(PASS_KEY) || '';
-    lastActive = Number(localStorage.getItem(ACTIVE_KEY)) || 0;
+    localStorage.removeItem(PASS_KEY);
+    localStorage.removeItem(ACTIVE_KEY);
   } catch {}
-  if (passInput.value) {
-    if (Date.now() - lastActive < LOCK_AFTER) loadAlbum();
-    else lockAlbum();
-  }
+  passInput.value = '';
+  window.addEventListener('pageshow', e => { if (e.persisted) lockAlbum(); });
 
   // Stay on the same page after refreshing
   const originalGoToSlide = goToSlide;
   goToSlide = (targetId, direction) => {
     try { sessionStorage.setItem('currentPage', targetId); } catch {}
+    const leavingAlbum = targetId !== 'album' && document.getElementById('album').classList.contains('active');
+    // An upload in progress locks the album when it finishes
+    if (leavingAlbum && !document.getElementById('albumUploadBtn').disabled) lockAlbum();
     originalGoToSlide(targetId, direction);
   };
   let savedPage = null;
