@@ -400,10 +400,23 @@
   .album-bar { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
   .album-bar .diary-input { max-width:220px; margin:0; }
   .album-status { min-height:1.4em; font-size:.85rem; font-weight:700; color:#287346; margin:6px 0; }
-  .album-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:12px; }
-  .album-photo { border:0; padding:7px 7px 22px; background:#fff; border-radius:4px; box-shadow:0 6px 16px rgba(40,115,70,.14); cursor:pointer; }
-  .album-photo img { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#eaf8ee; }
-  .album-grid .diary-empty { grid-column:1/-1; }
+  .book { display:flex; padding:10px; background:#287346; border-radius:8px 16px 16px 8px; box-shadow:0 14px 28px rgba(41,75,55,.28); perspective:1200px; }
+  .book-page { flex:1; min-width:0; display:flex; flex-direction:column; gap:10px; padding:16px; background:#fffaf0; min-height:340px; }
+  .book-page + .book-page { border-left:1px solid #d9cfb8; box-shadow:inset 18px 0 22px -18px rgba(60,45,20,.45); }
+  .book-page:first-child:not(:only-child) { box-shadow:inset -18px 0 22px -18px rgba(60,45,20,.45); }
+  .book-photo { border:0; padding:8px; background:#fff; box-shadow:0 3px 10px rgba(60,45,20,.2); cursor:pointer; }
+  .book-photo img { display:block; width:100%; aspect-ratio:1; object-fit:contain; }
+  .book-page textarea { width:100%; min-height:76px; resize:vertical; border:0; border-bottom:1px solid #d9cfb8; background:transparent; font:italic .95rem/1.5 Georgia,serif; color:var(--ink); text-align:center; }
+  .book-page .button { align-self:center; }
+  .book-number { margin-top:auto; text-align:center; font:.8rem Georgia,serif; color:#8a7d60; }
+  .book.cover { display:flex; flex-direction:column; align-items:center; justify-content:center; width:min(100%,280px); min-height:340px; margin:auto; border-left:14px solid #1c5232; color:#fffaf0; font:1.8rem Georgia,serif; }
+  .book.cover small { font-size:.9rem; margin-top:12px; }
+  .book.turn-next .book-page:last-child { animation:turnNext .4s ease; transform-origin:left; }
+  .book.turn-back .book-page:first-child { animation:turnBack .4s ease; transform-origin:right; }
+  @keyframes turnNext { from { transform:rotateY(-70deg); opacity:.3; } }
+  @keyframes turnBack { from { transform:rotateY(70deg); opacity:.3; } }
+  .book-nav { display:flex; justify-content:space-between; margin-top:12px; }
+
   .lightbox { display:none; position:fixed; inset:0; z-index:40; background:rgba(20,40,28,.94); flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
   .lightbox.open { display:flex; }
   .lightbox img { max-width:100%; max-height:calc(100dvh - 140px); object-fit:contain; border-radius:6px; }
@@ -609,7 +622,11 @@
         <input type="file" id="albumInput" accept="image/*,.heic,.heif,.avif,.tif,.tiff,.bmp,.dng,.cr2,.nef,.arw" multiple hidden onchange="uploadPhotos(this)">
       </div>
       <div class="album-status" id="albumStatus" role="status"></div>
-      <div class="album-grid" id="albumGrid"></div>
+      <div id="albumGrid"></div>
+      <div class="book-nav" id="bookNav" hidden>
+        <button class="button secondary small" type="button" id="bookPrev" onclick="turnPage(-1)">← Turn back</button>
+        <button class="button secondary small" type="button" id="bookNext" onclick="turnPage(1)">Turn page →</button>
+      </div>
       <div class="nav-group">
         <button class="button secondary" onclick="goToSlide('diary', 'left')">← Back</button>
         <button class="button secondary" onclick="goToSlide('home', 'left')">🏠 Home</button>
@@ -1014,26 +1031,79 @@
     return data;
   }
 
-  function renderAlbum() {
-    const grid = document.getElementById('albumGrid');
-    grid.innerHTML = '';
-    if (!photos.length) {
-      grid.innerHTML = '<div class="diary-empty">No photos yet. Add our first one! ♡</div>';
+  let bookStart = 0;
+  const drafts = new Map(); // unsaved descriptions, cleared when locked
+  const wideScreen = window.matchMedia('(min-width: 640px)');
+  const perView = () => (wideScreen.matches ? 2 : 1);
+
+  function renderAlbum(turn = '') {
+    const book = document.getElementById('albumGrid');
+    const nav = document.getElementById('bookNav');
+    const open = lastActive > 0 && photos.length > 0;
+    nav.hidden = !open;
+    book.className = open ? 'book ' + turn : 'book cover';
+    if (!open) {
+      book.innerHTML = 'Our Album ♡<small>' + (lastActive ? 'No photos yet. Add our first one!' : 'Enter the passcode to open') + '</small>';
       return;
     }
-    photos.forEach((photo, i) => {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'album-photo';
-      card.onclick = () => openPhoto(i);
-      const img = document.createElement('img');
-      img.src = photoUrl(photo.id, 400);
+    const size = perView();
+    bookStart = Math.max(0, Math.min(bookStart, photos.length - 1));
+    bookStart -= bookStart % size;
+    book.innerHTML = '';
+    for (let i = bookStart; i < bookStart + size; i++) {
+      const page = document.createElement('div');
+      page.className = 'book-page';
+      book.appendChild(page);
+      const photo = photos[i];
+      if (!photo) continue;
+      page.innerHTML = '<button type="button" class="book-photo"><img></button><textarea maxlength="500" placeholder="Write about this memory…" aria-label="Photo description"></textarea><button type="button" class="button small">Save description</button><div class="book-number"></div>';
+      const img = page.querySelector('img');
+      img.src = photoUrl(photo.id, 800);
       img.alt = photo.name;
-      img.loading = 'lazy';
-      card.appendChild(img);
-      grid.appendChild(card);
-    });
+      page.querySelector('.book-photo').onclick = () => openPhoto(i);
+      const text = page.querySelector('textarea');
+      text.value = drafts.has(photo.id) ? drafts.get(photo.id) : (photo.description || '');
+      text.oninput = () => drafts.set(photo.id, text.value);
+      const save = page.querySelector('.button');
+      save.onclick = () => saveDescription(photo, text.value, save);
+      page.querySelector('.book-number').textContent = i + 1;
+    }
+    document.getElementById('bookPrev').disabled = bookStart === 0;
+    document.getElementById('bookNext').disabled = bookStart + size >= photos.length;
   }
+
+  function turnPage(step) {
+    const next = bookStart + step * perView();
+    if (!lastActive || next < 0 || next >= photos.length) return;
+    bookStart = next;
+    renderAlbum(step > 0 ? 'turn-next' : 'turn-back');
+  }
+
+  async function saveDescription(photo, description, button) {
+    button.disabled = true;
+    try {
+      const data = await albumRequest({ action: 'caption', id: photo.id, description });
+      if (!data.captionSaved) throw new Error('Update your Apps Script to save descriptions.');
+      photo.description = description;
+      drafts.delete(photo.id);
+      setAlbumStatus('Description saved ♡');
+    } catch (err) {
+      setAlbumStatus(err.message);
+    }
+    button.disabled = false;
+  }
+
+  // Swiping on the book turns its pages instead of changing the site page
+  const bookEl = document.getElementById('albumGrid');
+  let bookTouchX = 0;
+  bookEl.addEventListener('touchstart', e => { e.stopPropagation(); bookTouchX = e.changedTouches[0].screenX; }, { passive: true });
+  bookEl.addEventListener('touchend', e => {
+    e.stopPropagation();
+    if (e.target.closest('textarea')) return;
+    const moved = e.changedTouches[0].screenX - bookTouchX;
+    if (Math.abs(moved) > 50) turnPage(moved < 0 ? 1 : -1);
+  }, { passive: true });
+  wideScreen.addEventListener('change', () => renderAlbum());
 
   async function loadAlbum() {
     setAlbumStatus('Opening the album…');
@@ -1157,7 +1227,9 @@
     lockCount++;
     photos = [];
     passInput.value = '';
-    document.getElementById('albumGrid').innerHTML = '';
+    drafts.clear();
+    bookStart = 0;
+    renderAlbum();
     document.getElementById('lightboxImg').removeAttribute('src');
     closePhoto();
     setAlbumStatus('The album is locked. Enter the passcode again ♡');
@@ -1181,6 +1253,7 @@
   document.addEventListener('visibilitychange', checkAlbumLock);
   setInterval(checkAlbumLock, 10000);
 
+  renderAlbum(); // show the closed cover
   // Always start locked, and remove any passcode saved by an earlier version
   try {
     localStorage.removeItem(PASS_KEY);
